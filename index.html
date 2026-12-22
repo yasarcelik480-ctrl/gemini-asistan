@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="description" content="Kendi Gemini API anahtarınla çalışan, iPhone 15 Pro Max uyumlu kişisel AI asistan uygulaması." />
+  <meta name="theme-color" content="#0b0d11" id="metaThemeColor" />
+
+  <!-- iOS Web App / PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gemini Asistan" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/favicon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <title>Gemini Asistan</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="openHistoryBtn" class="icon-btn" type="button" aria-label="Sohbet geçmişini aç">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h12M4 17h8" />
+          </svg>
+        </button>
+      </div>
+
+      <button id="openModelBtn" class="model-pill" type="button" aria-label="Model ve ayarları aç">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="model-pill-label" id="headerModelLabel">Gemini Helium</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      <div class="header-right">
+        <button id="newChatBtn" class="icon-btn" type="button" aria-label="Yeni sohbet başlat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Ayarları aç">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Chat Area -->
+    <main class="chat-scroll" id="chatScroll" aria-live="polite">
+      <div class="chat-inner" id="chatInner">
+        <!-- Empty Welcome View -->
+        <section class="welcome-state" id="welcomeState">
+          <div class="brand-mark-wrap">
+            <img src="./icons/icon-192.png" alt="Gemini Asistan" class="brand-mark" />
+          </div>
+          <h1 class="welcome-title">Merhaba, nasıl yardımcı olayım?</h1>
+          <p class="welcome-subtitle" id="welcomeSubtitle">
+            Kendi Gemini API anahtarını cihazında güvenle bağla ve sesli, görsel destekli asistanını kullan.
+          </p>
+
+          <div class="api-cta-row" id="apiCtaRow">
+            <button type="button" class="primary-btn" id="connectKeyBtn">
+              API Anahtarı Bağla
+            </button>
+            <button type="button" class="secondary-btn" id="enableDemoBtn">
+              Demo Modu Dene
+            </button>
+          </div>
+
+          <div class="persona-strip" id="personaStrip" aria-label="Asistan modu"></div>
+
+          <div class="quick-prompts" id="quickPrompts"></div>
+        </section>
+
+        <!-- Dynamic Message List -->
+        <div class="messages-list" id="messagesList" hidden></div>
+      </div>
+    </main>
+
+    <!-- Scroll-to-bottom button -->
+    <button type="button" class="scroll-bottom-btn" id="scrollBottomBtn" hidden aria-label="En alta kaydır">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12l7 7 7-7" />
+      </svg>
+    </button>
+
+    <!-- Composer Footer -->
+    <footer class="composer-bar">
+      <div class="composer-inner">
+        <!-- Active Persona / Mode bar -->
+        <div class="composer-meta" id="composerMeta">
+          <span class="meta-chip" id="activePersonaChip">Genel Asistan</span>
+          <span class="meta-chip meta-demo" id="demoBadge" hidden>Demo Modu</span>
+          <span class="meta-hint" id="voiceStatus" hidden>Dinleniyor…</span>
+        </div>
+
+        <!-- Attached Image Preview -->
+        <div class="attachment-preview" id="attachmentPreview" hidden>
+          <img id="attachmentThumb" src="" alt="Eklenen görsel" />
+          <div class="attachment-info">
+            <span id="attachmentName">Fotoğraf</span>
+            <span id="attachmentSize"></span>
+          </div>
+          <button type="button" class="icon-btn icon-btn-sm" id="removeAttachmentBtn" aria-label="Görseli kaldır">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Input Box -->
+        <form class="composer-form" id="composerForm">
+          <input type="file" id="imageInput" accept="image/*" hidden />
+          <button type="button" class="composer-icon-btn" id="attachBtn" aria-label="Fotoğraf ekle veya çek">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <circle cx="8.5" cy="10" r="1.5" />
+              <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18" />
+            </svg>
+          </button>
+
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Bir şey sor…"
+            enterkeyhint="send"
+            autocomplete="off"
+          ></textarea>
+
+          <button type="button" class="composer-icon-btn" id="micBtn" aria-label="Sesli yaz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+            </svg>
+          </button>
+
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Gönder">
+            <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+            <svg id="stopIcon" hidden viewBox="0 0 24 24" fill="currentColor">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Slide-over History Drawer -->
+  <aside class="drawer" id="historyDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Sohbetler</h2>
+      <div class="drawer-actions">
+        <button type="button" class="icon-btn icon-btn-sm" id="exportChatsBtn" aria-label="Sohbetleri JSON olarak indir" title="Dışa aktar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn icon-btn-sm" id="closeHistoryBtn" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="drawer-new-btn" id="drawerNewChatBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      <span>Yeni Sohbet</span>
+    </button>
+
+    <div class="history-list" id="historyList"></div>
+
+    <div class="drawer-footer">
+      <button type="button" class="text-danger-btn" id="clearAllChatsBtn">Tüm sohbetleri temizle</button>
+    </div>
+  </aside>
+
+  <!-- Settings Bottom Sheet -->
+  <section class="sheet" id="settingsSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="settingsTitle">Ayarlar & API</h2>
+      <button type="button" class="icon-btn icon-btn-sm" id="closeSettingsBtn" aria-label="Ayarları kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Security note -->
+      <div class="info-note">
+        <strong>Gizlilik:</strong> API anahtarın yalnızca bu cihazın yerel deposunda (<code>localStorage</code>) saklanır ve doğrudan Google'ın <code>generativelanguage.googleapis.com</code> ucuna gönderilir.
+      </div>
+
+      <!-- API Key Field -->
+      <div class="field-group">
+        <label class="field-label" for="apiKeyInput">Gemini API Anahtarı</label>
+        <div class="input-with-action">
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="text-input"
+            placeholder="AIza... veya Google AI Studio anahtarın"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="inline-action-btn" id="toggleKeyVisBtn">Göster</button>
+        </div>
+        <div class="field-actions-row">
+          <button type="button" class="secondary-btn secondary-btn-sm" id="testApiBtn">Bağlantıyı Test Et & Modelleri Yenile</button>
+          <button type="button" class="ghost-btn ghost-btn-sm" id="clearKeyBtn">Sil</button>
+        </div>
+        <p class="field-status" id="apiTestStatus"></p>
+      </div>
+
+      <!-- Model Selection -->
+      <div class="field-group">
+        <label class="field-label" for="modelSelect">Model</label>
+        <select id="modelSelect" class="select-input"></select>
+        <input
+          type="text"
+          id="customModelInput"
+          class="text-input mt-sm"
+          placeholder="Özel model ID (isteğe bağlı, ör. gemini-helium)"
+          spellcheck="false"
+        />
+      </div>
+
+      <!-- Persona & System Prompt -->
+      <div class="field-group">
+        <label class="field-label" for="personaSelect">Asistan Kişiliği</label>
+        <select id="personaSelect" class="select-input"></select>
+        <label class="field-label mt-sm" for="systemPromptInput">Sistem Talimatı</label>
+        <textarea id="systemPromptInput" class="textarea-input" rows="3" placeholder="Asistanın nasıl davranacağını yaz…"></textarea>
+      </div>
+
+      <!-- Generation Tuning -->
+      <div class="field-group">
+        <div class="label-row">
+          <label class="field-label" for="tempRange">Yaratıcılık (Temperature)</label>
+          <span class="mono-val" id="tempVal">0.7</span>
+        </div>
+        <input type="range" id="tempRange" min="0" max="2" step="0.1" value="0.7" class="range-input" />
+      </div>
+
+      <!-- Toggles -->
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Demo Modu</span>
+            <span class="toggle-desc">API anahtarı olmadan akışı ve arayüzü dene</span>
+          </div>
+          <input type="checkbox" id="demoModeToggle" class="switch-input" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Açık Tema</span>
+            <span class="toggle-desc">Koyu OLED yerine aydınlık görünüm</span>
+          </div>
+          <input type="checkbox" id="themeToggle" class="switch-input" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Düşünme Özetini Göster</span>
+            <span class="toggle-desc">Modelin ara muhakeme adımlarını açılabilir göster</span>
+          </div>
+          <input type="checkbox" id="showThoughtsToggle" class="switch-input" checked />
+        </label>
+      </div>
+
+      <!-- iPhone Install Guide -->
+      <div class="install-box">
+        <h3 class="install-title">iPhone'a Uygulama Gibi Kur</h3>
+        <ol class="install-steps">
+          <li>Bu sayfayı <strong>Safari</strong>'de aç.</li>
+          <li>Alt ortadaki <strong>Paylaş</strong> simgesine dokun.</li>
+          <li><strong>Ana Ekrana Ekle</strong> seçeneğine bas ve onayla.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button type="button" class="primary-btn full-width" id="saveSettingsBtn">Kaydet</button>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
